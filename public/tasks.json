@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "title": "Complete coursework",
+    "description": "Finish React coursework",
+    "priority": "High",
+    "status": "Pending",
+    "dueDate": "2027-01-07"
+  },
+  {
+    "id": 2,
+    "title": "Study JavaScript",
+    "description": "Revise JavaScript basics",
+    "priority": "High",
+    "status": "Pending",
+    "dueDate": "2026-12-23"
+  },
+  {
+    "id": 3,
+    "title": "Go to gym",
+    "description": "Complete upper body workout",
+    "priority": "Medium",
+    "status": "Completed",
+    "dueDate": "2026-12-21"
+  },
+  {
+    "id": 4,
+    "title": "Buy groceries",
+    "description": "Buy weekly groceries",
+    "priority": "Low",
+    "status": "Pending",
+    "dueDate": "2026-12-24"
+  },
+  {
+    "id": 5,
+    "title": "Read a book",
+    "description": "Read 20 pages",
+    "priority": "Low",
+    "status": "Completed",
+    "dueDate": "2026-12-25"
+  },
+  {
+    "id": 6,
+    "title": "Update GitHub",
+    "description": "Push project changes",
+    "priority": "Medium",
+    "status": "Pending",
+    "dueDate": "2026-12-26"
+  },
+  {
+    "id": 7,
+    "title": "Clean room",
+    "description": "Organize study space",
+    "priority": "Low",
+    "status": "Completed",
+    "dueDate": "2026-12-22"
+  },
+  {
+    "id": 8,
+    "title": "Learn React",
+    "description": "Practice React components",
+    "priority": "High",
+    "status": "Pending",
+    "dueDate": "2026-12-27"
+  },
+  {
+    "id": 9,
+    "title": "Prepare for viva",
+    "description": "Review project code",
+    "priority": "High",
+    "status": "Pending",
+    "dueDate": "2027-01-05"
+  },
+  {
+    "id": 10,
+    "title": "Plan next week",
+    "description": "Create weekly schedule",
+    "priority": "Medium",
+    "status": "Pending",
+    "dueDate": "2026-12-28"
+  }
+]
