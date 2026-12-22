@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getTasks } from "./services/taskService";
 import { useTaskStore } from "./store/taskStore";
+import TaskForm from "./components/TaskForm";
 
 function App() {
   const tasks = useTaskStore((state) => state.tasks);
@@ -25,6 +26,7 @@ function App() {
     <main>
       <h1>TaskFlow</h1>
       <p>Manage your daily tasks</p>
+      <TaskForm />
 
       {tasks.length === 0 && <p>No tasks available.</p>}
 

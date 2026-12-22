@@ -4,6 +4,7 @@ import type { Task } from "../types/Task";
 interface TaskStore {
   tasks: Task[];
   setTasks: (tasks: Task[]) => void;
+  addTask: (task: Omit<Task, "id">) => void;
   toggleTask: (id: number) => void;
   deleteTask: (id: number) => void;
 }
@@ -12,6 +13,11 @@ export const useTaskStore = create<TaskStore>((set) => ({
   tasks: [],
 
   setTasks: (tasks) => set({ tasks }),
+
+  addTask: (task) =>
+    set((state) => ({
+      tasks: [...state.tasks, { ...task, id: Date.now() }],
+    })),
 
   toggleTask: (id) =>
     set((state) => ({
