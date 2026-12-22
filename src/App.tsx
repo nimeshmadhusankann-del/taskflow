@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
-import type { Task } from "./types/Task";
 import { getTasks } from "./services/taskService";
+import { useTaskStore } from "./store/taskStore";
 
 function App() {
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const tasks = useTaskStore((state) => state.tasks);
+  const setTasks = useTaskStore((state) => state.setTasks);
+  const toggleTask = useTaskStore((state) => state.toggleTask);
+  const deleteTask = useTaskStore((state) => state.deleteTask);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -12,7 +16,7 @@ function App() {
       .then(setTasks)
       .catch(() => setError("Failed to load tasks"))
       .finally(() => setLoading(false));
-  }, []);
+  }, [setTasks]);
 
   if (loading) return <p>Loading tasks...</p>;
   if (error) return <p>{error}</p>;
@@ -31,6 +35,23 @@ function App() {
           <p>Priority: {task.priority}</p>
           <p>Status: {task.status}</p>
           <p>Due date: {task.dueDate}</p>
+
+          <button onClick={() => toggleTask(task.id)}>
+            {task.status === "Pending"
+              ? "Mark as Completed"
+              : "Mark as Pending"}
+          </button>
+
+          <button
+            onClick={() => {
+              if (window.confirm("Are you sure you want to delete this task?")) {
+                deleteTask(task.id);
+              }
+            }}
+          >
+            Delete
+          </button>
+
           <hr />
         </div>
       ))}
