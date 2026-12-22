@@ -5,11 +5,11 @@ import TaskForm from "./components/TaskForm";
 
 function App() {
   const tasks = useTaskStore((state) => state.tasks);
+  const initialized = useTaskStore((state) => state.initialized);
   const setTasks = useTaskStore((state) => state.setTasks);
   const toggleTask = useTaskStore((state) => state.toggleTask);
   const deleteTask = useTaskStore((state) => state.deleteTask);
 
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [message, setMessage] = useState("");
@@ -17,14 +17,15 @@ function App() {
   const editingTask = tasks.find((task) => task.id === editingId);
 
   useEffect(() => {
+    if (initialized) return;
+
     getTasks()
       .then(setTasks)
-      .catch(() => setError("Failed to load tasks"))
-      .finally(() => setLoading(false));
-  }, [setTasks]);
+      .catch(() => setError("Failed to load tasks"));
+  }, [initialized, setTasks]);
 
-  if (loading) return <p>Loading tasks...</p>;
   if (error) return <p>{error}</p>;
+  if (!initialized) return <p>Loading tasks...</p>;
 
   return (
     <main>
