@@ -14,6 +14,11 @@ function App() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [message, setMessage] = useState("");
 
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [priorityFilter, setPriorityFilter] = useState("All");
+  const [sortBy, setSortBy] = useState("Default");
+
   const editingTask = tasks.find((task) => task.id === editingId);
 
   useEffect(() => {
@@ -23,6 +28,30 @@ function App() {
       .then(setTasks)
       .catch(() => setError("Failed to load tasks"));
   }, [initialized, setTasks]);
+
+  const filteredTasks = tasks.filter((task) => {
+    const query = search.trim().toLowerCase();
+
+    const matchesSearch =
+      task.title.toLowerCase().includes(query) ||
+      task.description.toLowerCase().includes(query);
+
+    const matchesStatus =
+      statusFilter === "All" || task.status === statusFilter;
+
+    const matchesPriority =
+      priorityFilter === "All" || task.priority === priorityFilter;
+
+    return matchesSearch && matchesStatus && matchesPriority;
+  });
+
+  if (sortBy === "Title") {
+    filteredTasks.sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  if (sortBy === "DueDate") {
+    filteredTasks.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+  }
 
   if (error) return <p>{error}</p>;
   if (!initialized) return <p>Loading tasks...</p>;
@@ -44,9 +73,72 @@ function App() {
 
       <p role="status">{message}</p>
 
+      <h2>My Tasks</h2>
+
+      <div>
+        <label htmlFor="search">Search</label>
+        <input
+          id="search"
+          placeholder="Search tasks..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+
+        <label htmlFor="statusFilter">Status</label>
+        <select
+          id="statusFilter"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="All">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Completed">Completed</option>
+        </select>
+
+        <label htmlFor="priorityFilter">Priority</label>
+        <select
+          id="priorityFilter"
+          value={priorityFilter}
+          onChange={(e) => setPriorityFilter(e.target.value)}
+        >
+          <option value="All">All Priorities</option>
+          <option value="Low">Low</option>
+          <option value="Medium">Medium</option>
+          <option value="High">High</option>
+        </select>
+
+        <label htmlFor="sortBy">Sort By</label>
+        <select
+          id="sortBy"
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+        >
+          <option value="Default">Default</option>
+          <option value="Title">Title (A-Z)</option>
+          <option value="DueDate">Due Date</option>
+        </select>
+
+        <button
+          onClick={() => {
+            setSearch("");
+            setStatusFilter("All");
+            setPriorityFilter("All");
+            setSortBy("Default");
+          }}
+        >
+          Clear Filters
+        </button>
+      </div>
+
+      <p>Showing {filteredTasks.length} of {tasks.length} tasks</p>
+
       {tasks.length === 0 && <p>No tasks available.</p>}
 
-      {tasks.map((task) => (
+      {tasks.length > 0 && filteredTasks.length === 0 && (
+        <p>No matching tasks found.</p>
+      )}
+
+      {filteredTasks.map((task) => (
         <div key={task.id}>
           <h2>{task.title}</h2>
           <p>{task.description}</p>
