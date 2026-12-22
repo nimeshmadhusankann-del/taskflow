@@ -5,6 +5,7 @@ interface TaskStore {
   tasks: Task[];
   setTasks: (tasks: Task[]) => void;
   addTask: (task: Omit<Task, "id">) => void;
+  updateTask: (id: number, changes: Partial<Omit<Task, "id">>) => void;
   toggleTask: (id: number) => void;
   deleteTask: (id: number) => void;
 }
@@ -17,6 +18,13 @@ export const useTaskStore = create<TaskStore>((set) => ({
   addTask: (task) =>
     set((state) => ({
       tasks: [...state.tasks, { ...task, id: Date.now() }],
+    })),
+
+  updateTask: (id, changes) =>
+    set((state) => ({
+      tasks: state.tasks.map((task) =>
+        task.id === id ? { ...task, ...changes } : task
+      ),
     })),
 
   toggleTask: (id) =>

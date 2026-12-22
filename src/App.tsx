@@ -11,6 +11,10 @@ function App() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [message, setMessage] = useState("");
+
+  const editingTask = tasks.find((task) => task.id === editingId);
 
   useEffect(() => {
     getTasks()
@@ -26,7 +30,18 @@ function App() {
     <main>
       <h1>TaskFlow</h1>
       <p>Manage your daily tasks</p>
-      <TaskForm />
+
+      <TaskForm
+        key={editingTask?.id ?? "new"}
+        task={editingTask}
+        onCancel={() => setEditingId(null)}
+        onUpdated={() => {
+          setEditingId(null);
+          setMessage("Task updated successfully!");
+        }}
+      />
+
+      <p role="status">{message}</p>
 
       {tasks.length === 0 && <p>No tasks available.</p>}
 
@@ -46,8 +61,24 @@ function App() {
 
           <button
             onClick={() => {
-              if (window.confirm("Are you sure you want to delete this task?")) {
+              setEditingId(task.id);
+              setMessage("");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          >
+            Edit
+          </button>
+
+          <button
+            onClick={() => {
+              if (window.confirm("Delete this task?")) {
                 deleteTask(task.id);
+
+                if (editingId === task.id) {
+                  setEditingId(null);
+                }
+
+                setMessage("Task deleted successfully!");
               }
             }}
           >

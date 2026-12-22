@@ -3,13 +3,22 @@ import type { FormEvent } from "react";
 import type { Task } from "../types/Task";
 import { useTaskStore } from "../store/taskStore";
 
-function TaskForm() {
-  const addTask = useTaskStore((state) => state.addTask);
+interface TaskFormProps {
+  task?: Task;
+  onCancel?: () => void;
+  onUpdated?: () => void;
+}
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [priority, setPriority] = useState<Task["priority"]>("Medium");
-  const [dueDate, setDueDate] = useState("");
+function TaskForm({ task, onCancel, onUpdated }: TaskFormProps) {
+  const addTask = useTaskStore((state) => state.addTask);
+  const updateTask = useTaskStore((state) => state.updateTask);
+
+  const [title, setTitle] = useState(task?.title ?? "");
+  const [description, setDescription] = useState(task?.description ?? "");
+  const [priority, setPriority] = useState<Task["priority"]>(
+    task?.priority ?? "Medium"
+  );
+  const [dueDate, setDueDate] = useState(task?.dueDate ?? "");
   const [message, setMessage] = useState("");
 
   const isValid =
@@ -23,24 +32,33 @@ function TaskForm() {
 
     if (!isValid) return;
 
-    addTask({
+    const taskData = {
       title: title.trim(),
       description: description.trim(),
       priority,
       dueDate,
-      status: "Pending",
-    });
+    };
 
-    setTitle("");
-    setDescription("");
-    setPriority("Medium");
-    setDueDate("");
-    setMessage("Task added successfully!");
+    if (task) {
+      updateTask(task.id, taskData);
+      onUpdated?.();
+    } else {
+      addTask({
+        ...taskData,
+        status: "Pending",
+      });
+
+      setTitle("");
+      setDescription("");
+      setPriority("Medium");
+      setDueDate("");
+      setMessage("Task added successfully!");
+    }
   }
 
   return (
     <form onSubmit={handleSubmit}>
-      <h2>Add New Task</h2>
+      <h2>{task ? "Edit Task" : "Add New Task"}</h2>
 
       <div>
         <label htmlFor="title">Task Title</label>
@@ -48,7 +66,6 @@ function TaskForm() {
           id="title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Enter task title"
           maxLength={60}
           required
         />
@@ -97,8 +114,14 @@ function TaskForm() {
       </div>
 
       <button type="submit" disabled={!isValid}>
-        Add Task
+        {task ? "Save Changes" : "Add Task"}
       </button>
+
+      {task && (
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      )}
 
       <p role="status">{message}</p>
     </form>
