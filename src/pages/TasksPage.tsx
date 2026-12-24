@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { getTasks } from "../services/taskService";
 import { useTaskStore } from "../store/taskStore";
 import TaskForm from "../components/TaskForm";
@@ -177,6 +178,10 @@ function TasksPage() {
           >
             Delete
           </button>
+
+          <Link to={`/tasks/${task.id}`}>
+            View Details
+          </Link>
 
           <hr />
         </div>
