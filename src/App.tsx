@@ -8,8 +8,14 @@ import {
 import HomePage from "./pages/HomePage";
 import TasksPage from "./pages/TasksPage";
 import TaskDetailsPage from "./pages/TaskDetailsPage";
+import LoginPage from "./pages/LoginPage";
+import ProtectedRoute from "./components/ProtectedRoute";
+import { useAuthStore } from "./store/authStore";
 
 function App() {
+  const token = useAuthStore((state) => state.token);
+  const logout = useAuthStore((state) => state.logout);
+
   return (
     <HashRouter>
       <header>
@@ -19,13 +25,38 @@ function App() {
           <NavLink to="/" end>Home</NavLink>
           {" | "}
           <NavLink to="/tasks">My Tasks</NavLink>
+          {" | "}
+
+          {token ? (
+            <button onClick={logout}>Logout</button>
+          ) : (
+            <NavLink to="/login">Login</NavLink>
+          )}
         </nav>
       </header>
 
       <Routes>
         <Route path="/" element={<HomePage />} />
-        <Route path="/tasks" element={<TasksPage />} />
-        <Route path="/tasks/:id" element={<TaskDetailsPage />} />
+
+        <Route path="/login" element={<LoginPage />} />
+
+        <Route
+          path="/tasks"
+          element={
+            <ProtectedRoute>
+              <TasksPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/tasks/:id"
+          element={
+            <ProtectedRoute>
+              <TaskDetailsPage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="*"
