@@ -9,6 +9,7 @@ import HomePage from "./pages/HomePage";
 import TasksPage from "./pages/TasksPage";
 import TaskDetailsPage from "./pages/TaskDetailsPage";
 import LoginPage from "./pages/LoginPage";
+import DashboardPage from "./pages/DashboardPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { useAuthStore } from "./store/authStore";
 
@@ -23,6 +24,8 @@ function App() {
 
         <nav>
           <NavLink to="/" end>Home</NavLink>
+          {" | "}
+          <NavLink to="/dashboard">Dashboard</NavLink>
           {" | "}
           <NavLink to="/tasks">My Tasks</NavLink>
           {" | "}
@@ -39,6 +42,15 @@ function App() {
         <Route path="/" element={<HomePage />} />
 
         <Route path="/login" element={<LoginPage />} />
+
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/tasks"
