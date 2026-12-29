@@ -2,7 +2,7 @@ import {
   HashRouter,
   Routes,
   Route,
-  NavLink,
+  Link,
 } from "react-router-dom";
 
 import HomePage from "./pages/HomePage";
@@ -11,32 +11,12 @@ import TaskDetailsPage from "./pages/TaskDetailsPage";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import ProtectedRoute from "./components/ProtectedRoute";
-import { useAuthStore } from "./store/authStore";
+import Navbar from "./components/Navbar";
 
 function App() {
-  const token = useAuthStore((state) => state.token);
-  const logout = useAuthStore((state) => state.logout);
-
   return (
     <HashRouter>
-      <header>
-        <h2>TaskFlow</h2>
-
-        <nav>
-          <NavLink to="/" end>Home</NavLink>
-          {" | "}
-          <NavLink to="/dashboard">Dashboard</NavLink>
-          {" | "}
-          <NavLink to="/tasks">My Tasks</NavLink>
-          {" | "}
-
-          {token ? (
-            <button onClick={logout}>Logout</button>
-          ) : (
-            <NavLink to="/login">Login</NavLink>
-          )}
-        </nav>
-      </header>
+      <Navbar />
 
       <Routes>
         <Route path="/" element={<HomePage />} />
@@ -72,7 +52,13 @@ function App() {
 
         <Route
           path="*"
-          element={<h1>404 - Page Not Found</h1>}
+          element={
+            <main>
+              <h1>404 - Page Not Found</h1>
+              <p>The requested page does not exist.</p>
+              <Link to="/">Back to Home</Link>
+            </main>
+          }
         />
       </Routes>
     </HashRouter>

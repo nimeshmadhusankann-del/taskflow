@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { getTasks } from "../services/taskService";
 import { useTaskStore } from "../store/taskStore";
 import TaskForm from "../components/TaskForm";
+import TaskCard from "../components/TaskCard";
 
 function TasksPage() {
   const tasks = useTaskStore((state) => state.tasks);
@@ -54,13 +54,31 @@ function TasksPage() {
     filteredTasks.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   }
 
-  if (error) return <p>{error}</p>;
+  function handleEdit(id: number) {
+    setEditingId(id);
+    setMessage("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleDelete(id: number) {
+    if (window.confirm("Delete this task?")) {
+      deleteTask(id);
+
+      if (editingId === id) {
+        setEditingId(null);
+      }
+
+      setMessage("Task deleted successfully!");
+    }
+  }
+
+  if (error) return <p role="alert">{error}</p>;
   if (!initialized) return <p>Loading tasks...</p>;
 
   return (
     <main>
-      <h1>TaskFlow</h1>
-      <p>Manage your daily tasks</p>
+      <h1>My Tasks</h1>
+      <p>Organize and manage your daily tasks.</p>
 
       <TaskForm
         key={editingTask?.id ?? "new"}
@@ -74,52 +92,61 @@ function TasksPage() {
 
       <p role="status">{message}</p>
 
-      <h2>My Tasks</h2>
+      <h2>Task List</h2>
 
-      <div>
-        <label htmlFor="search">Search</label>
-        <input
-          id="search"
-          placeholder="Search tasks..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+      <div className="task-controls">
+        <div className="filter-field">
+          <label htmlFor="search">Search</label>
+          <input
+            id="search"
+            placeholder="Search tasks..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
 
-        <label htmlFor="statusFilter">Status</label>
-        <select
-          id="statusFilter"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-        >
-          <option value="All">All Statuses</option>
-          <option value="Pending">Pending</option>
-          <option value="Completed">Completed</option>
-        </select>
+        <div className="filter-field">
+          <label htmlFor="statusFilter">Status</label>
+          <select
+            id="statusFilter"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="All">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
 
-        <label htmlFor="priorityFilter">Priority</label>
-        <select
-          id="priorityFilter"
-          value={priorityFilter}
-          onChange={(e) => setPriorityFilter(e.target.value)}
-        >
-          <option value="All">All Priorities</option>
-          <option value="Low">Low</option>
-          <option value="Medium">Medium</option>
-          <option value="High">High</option>
-        </select>
+        <div className="filter-field">
+          <label htmlFor="priorityFilter">Priority</label>
+          <select
+            id="priorityFilter"
+            value={priorityFilter}
+            onChange={(e) => setPriorityFilter(e.target.value)}
+          >
+            <option value="All">All Priorities</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+          </select>
+        </div>
 
-        <label htmlFor="sortBy">Sort By</label>
-        <select
-          id="sortBy"
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value)}
-        >
-          <option value="Default">Default</option>
-          <option value="Title">Title (A-Z)</option>
-          <option value="DueDate">Due Date</option>
-        </select>
+        <div className="filter-field">
+          <label htmlFor="sortBy">Sort By</label>
+          <select
+            id="sortBy"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+          >
+            <option value="Default">Default</option>
+            <option value="Title">Title (A-Z)</option>
+            <option value="DueDate">Due Date</option>
+          </select>
+        </div>
 
         <button
+          className="secondary-btn"
           onClick={() => {
             setSearch("");
             setStatusFilter("All");
@@ -139,53 +166,17 @@ function TasksPage() {
         <p>No matching tasks found.</p>
       )}
 
-      {filteredTasks.map((task) => (
-        <div key={task.id}>
-          <h2>{task.title}</h2>
-          <p>{task.description}</p>
-          <p>Priority: {task.priority}</p>
-          <p>Status: {task.status}</p>
-          <p>Due date: {task.dueDate}</p>
-
-          <button onClick={() => toggleTask(task.id)}>
-            {task.status === "Pending"
-              ? "Mark as Completed"
-              : "Mark as Pending"}
-          </button>
-
-          <button
-            onClick={() => {
-              setEditingId(task.id);
-              setMessage("");
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
-          >
-            Edit
-          </button>
-
-          <button
-            onClick={() => {
-              if (window.confirm("Delete this task?")) {
-                deleteTask(task.id);
-
-                if (editingId === task.id) {
-                  setEditingId(null);
-                }
-
-                setMessage("Task deleted successfully!");
-              }
-            }}
-          >
-            Delete
-          </button>
-
-          <Link to={`/tasks/${task.id}`}>
-            View Details
-          </Link>
-
-          <hr />
-        </div>
-      ))}
+      <div className="task-list">
+        {filteredTasks.map((task) => (
+          <TaskCard
+            key={task.id}
+            task={task}
+            onToggle={toggleTask}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+          />
+        ))}
+      </div>
     </main>
   );
 }
