@@ -3,6 +3,15 @@ import { getTasks } from "../services/taskService";
 import { useTaskStore } from "../store/taskStore";
 import TaskForm from "../components/TaskForm";
 import TaskCard from "../components/TaskCard";
+import TaskFilters from "../components/TaskFilters";
+import type { FilterValues } from "../components/TaskFilters";
+
+const defaultFilters: FilterValues = {
+  search: "",
+  status: "All",
+  priority: "All",
+  sortBy: "Default",
+};
 
 function TasksPage() {
   const tasks = useTaskStore((state) => state.tasks);
@@ -14,11 +23,7 @@ function TasksPage() {
   const [error, setError] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [message, setMessage] = useState("");
-
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
-  const [priorityFilter, setPriorityFilter] = useState("All");
-  const [sortBy, setSortBy] = useState("Default");
+  const [filters, setFilters] = useState<FilterValues>(defaultFilters);
 
   const editingTask = tasks.find((task) => task.id === editingId);
 
@@ -31,26 +36,27 @@ function TasksPage() {
   }, [initialized, setTasks]);
 
   const filteredTasks = tasks.filter((task) => {
-    const query = search.trim().toLowerCase();
+    const query = filters.search.trim().toLowerCase();
 
     const matchesSearch =
       task.title.toLowerCase().includes(query) ||
       task.description.toLowerCase().includes(query);
 
     const matchesStatus =
-      statusFilter === "All" || task.status === statusFilter;
+      filters.status === "All" || task.status === filters.status;
 
     const matchesPriority =
-      priorityFilter === "All" || task.priority === priorityFilter;
+      filters.priority === "All" ||
+      task.priority === filters.priority;
 
     return matchesSearch && matchesStatus && matchesPriority;
   });
 
-  if (sortBy === "Title") {
+  if (filters.sortBy === "Title") {
     filteredTasks.sort((a, b) => a.title.localeCompare(b.title));
   }
 
-  if (sortBy === "DueDate") {
+  if (filters.sortBy === "DueDate") {
     filteredTasks.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
   }
 
@@ -94,69 +100,11 @@ function TasksPage() {
 
       <h2>Task List</h2>
 
-      <div className="task-controls">
-        <div className="filter-field">
-          <label htmlFor="search">Search</label>
-          <input
-            id="search"
-            placeholder="Search tasks..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-
-        <div className="filter-field">
-          <label htmlFor="statusFilter">Status</label>
-          <select
-            id="statusFilter"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="All">All Statuses</option>
-            <option value="Pending">Pending</option>
-            <option value="Completed">Completed</option>
-          </select>
-        </div>
-
-        <div className="filter-field">
-          <label htmlFor="priorityFilter">Priority</label>
-          <select
-            id="priorityFilter"
-            value={priorityFilter}
-            onChange={(e) => setPriorityFilter(e.target.value)}
-          >
-            <option value="All">All Priorities</option>
-            <option value="Low">Low</option>
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
-          </select>
-        </div>
-
-        <div className="filter-field">
-          <label htmlFor="sortBy">Sort By</label>
-          <select
-            id="sortBy"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-          >
-            <option value="Default">Default</option>
-            <option value="Title">Title (A-Z)</option>
-            <option value="DueDate">Due Date</option>
-          </select>
-        </div>
-
-        <button
-          className="secondary-btn"
-          onClick={() => {
-            setSearch("");
-            setStatusFilter("All");
-            setPriorityFilter("All");
-            setSortBy("Default");
-          }}
-        >
-          Clear Filters
-        </button>
-      </div>
+      <TaskFilters
+        filters={filters}
+        onChange={setFilters}
+        onClear={() => setFilters(defaultFilters)}
+      />
 
       <p>Showing {filteredTasks.length} of {tasks.length} tasks</p>
 
